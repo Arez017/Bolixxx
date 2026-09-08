@@ -303,9 +303,7 @@
   .mobile-nav a:last-child{border-bottom:none;}
   .mobile-nav a:hover{color:var(--acid);}
 </style>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 </head>
 <body>
 
@@ -472,10 +470,10 @@
 <div class="note">
   <div class="note-icon">INFO</div>
   <div>
-    <h4>Bolíx corre sobre Firebase</h4>
-    <p>Los videos de arriba son de muestra. Cuando alguien usa el formulario "Subir video", el archivo se guarda de verdad en Firebase Storage y aparece para todas las personas que visiten la página.</p>
+    <h4>Bolíx corre sobre Supabase</h4>
+    <p>Los videos de arriba son de muestra. Cuando alguien usa el formulario "Subir video", el archivo se guarda de verdad en Supabase Storage y aparece para todas las personas que visiten la página.</p>
     <ul>
-      <li>Recuerda poner tu firebaseConfig real en el script antes de publicar.</li>
+      <li>El plan gratis de Supabase da 1 GB de almacenamiento — suficiente para varios videos cortos.</li>
       <li>Los anuncios (AdSense) todavía son un espacio reservado — hace falta una cuenta aprobada por Google.</li>
       <li>Las reglas actuales permiten que cualquiera suba contenido; si quieres moderarlo, se puede agregar login más adelante.</li>
     </ul>
@@ -543,24 +541,15 @@
       </div>
 
       <button type="submit" class="upload-submit">Publicar en el catálogo</button>
-      <p class="upload-note">El video se sube a Firebase y queda visible para todas las personas que entren a la página, no solo en tu navegador.</p>
+      <p class="upload-note">El video se sube a Supabase y queda visible para todas las personas que entren a la página, no solo en tu navegador.</p>
     </form>
   </div>
 </div>
 
 <script>
-  // 👉 Reemplaza esto con el firebaseConfig que copiaste de la consola de Firebase
-  const firebaseConfig = {
-    apiKey: "TU_API_KEY",
-    authDomain: "tu-proyecto.firebaseapp.com",
-    projectId: "tu-proyecto",
-    storageBucket: "tu-proyecto.appspot.com",
-    messagingSenderId: "000000000000",
-    appId: "1:000000000000:web:xxxxxxxxxxxxxxxx"
-  };
-  firebase.initializeApp(firebaseConfig);
-  const db = firebase.firestore();
-  const storage = firebase.storage();
+  const SUPABASE_URL = "https://txpexkgtolpynuezlxig.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_ZX11AzHKipKUwiuW9Q5G3Q_43AGgL9w";
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
   function toggleMobileNav(){
     document.getElementById('mobileNav').classList.toggle('open');
@@ -649,17 +638,14 @@
   }
 
   function cargarCatalogoCompartido(){
-    db.collection('videos').orderBy('timestamp', 'desc').get()
-      .then(function(snapshot){
-        snapshot.forEach(function(doc){
-          const v = doc.data();
+    sb.from('videos').select('*').order('created_at', { ascending: false })
+      .then(function({ data, error }){
+        if (error) { console.error('No se pudo cargar el catálogo compartido:', error); return; }
+        data.forEach(function(v){
           catalogCount++;
           const id = 'BLX-' + String(catalogCount).padStart(3,'0');
-          crearTarjeta(id, v.categoria, v.titulo, v.descripcion, v.videoURL, v.coverURL || null);
+          crearTarjeta(id, v.categoria, v.titulo, v.descripcion, v.video_url, v.cover_url || null);
         });
-      })
-      .catch(function(err){
-        console.error('No se pudo cargar el catálogo compartido:', err);
       });
   }
   cargarCatalogoCompartido();
@@ -683,29 +669,38 @@
     const videoFile = fileInput.files[0];
     const coverFile = coverInput.files[0] || null;
     const marca = Date.now();
-    const videoRef = storage.ref('videos/' + marca + '_' + videoFile.name);
+    const rutaVideo = marca + '_' + videoFile.name;
 
-    videoRef.put(videoFile)
-      .then(function(snap){ return snap.ref.getDownloadURL(); })
+    sb.storage.from('videos').upload(rutaVideo, videoFile)
+      .then(function({ error }){
+        if (error) throw error;
+        const { data } = sb.storage.from('videos').getPublicUrl(rutaVideo);
+        return data.publicUrl;
+      })
       .then(function(videoURL){
-        if(coverFile){
-          const coverRef = storage.ref('covers/' + marca + '_' + coverFile.name);
-          return coverRef.put(coverFile)
-            .then(function(snap){ return snap.ref.getDownloadURL(); })
-            .then(function(coverURL){ return { videoURL, coverURL }; });
+        if (coverFile){
+          const rutaCover = marca + '_' + coverFile.name;
+          return sb.storage.from('covers').upload(rutaCover, coverFile)
+            .then(function({ error }){
+              if (error) throw error;
+              const { data } = sb.storage.from('covers').getPublicUrl(rutaCover);
+              return { videoURL, coverURL: data.publicUrl };
+            });
         }
         return { videoURL, coverURL: null };
       })
       .then(function(urls){
-        return db.collection('videos').add({
+        return sb.from('videos').insert([{
           titulo: title,
           categoria: category,
           descripcion: desc,
-          videoURL: urls.videoURL,
-          coverURL: urls.coverURL,
-          vistas: 0,
-          timestamp: firebase.firestore.FieldValue.serverTimestamp()
-        }).then(function(){ return urls; });
+          video_url: urls.videoURL,
+          cover_url: urls.coverURL,
+          vistas: 0
+        }]).then(function({ error }){
+          if (error) throw error;
+          return urls;
+        });
       })
       .then(function(urls){
         catalogCount++;
@@ -721,7 +716,7 @@
       })
       .catch(function(err){
         console.error(err);
-        alert('Hubo un problema al subir el video. Revisa tu configuración de Firebase y vuelve a intentar.');
+        alert('Hubo un problema al subir el video. Revisa la configuración de Supabase y vuelve a intentar.');
       })
       .finally(function(){
         submitBtn.disabled = false;
