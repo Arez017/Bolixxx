@@ -283,7 +283,25 @@
     .hero{grid-template-columns:1fr;padding-top:50px;}
     nav ul{display:none;}
     .note{grid-template-columns:1fr;}
+    .hamburger{display:flex;}
   }
+
+  /* ---------- HAMBURGER / MOBILE NAV ---------- */
+  .hamburger{
+    display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:6px;
+  }
+  .hamburger span{width:24px;height:2px;background:var(--ink);border-radius:2px;}
+  .mobile-nav{
+    display:none;flex-direction:column;background:var(--bg-panel);border-bottom:2px solid var(--violet);
+    position:sticky;top:69px;z-index:49;padding:10px 6%;
+  }
+  .mobile-nav.open{display:flex;}
+  .mobile-nav a{
+    padding:14px 4px;font-size:0.95rem;font-weight:600;color:var(--ink-dim);
+    border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:0.04em;
+  }
+  .mobile-nav a:last-child{border-bottom:none;}
+  .mobile-nav a:hover{color:var(--acid);}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -301,8 +319,17 @@
     <li><a href="#">Tendencias</a></li>
     <li><a href="#">Acerca de</a></li>
   </ul>
+  <button class="hamburger" onclick="toggleMobileNav()" aria-label="Abrir menú">
+    <span></span><span></span><span></span>
+  </button>
   <button class="nav-cta" onclick="openUpload()">Subir video</button>
 </nav>
+
+<div class="mobile-nav" id="mobileNav">
+  <a href="#catalogo" onclick="closeMobileNav()">Explorar</a>
+  <a href="#" onclick="closeMobileNav()">Tendencias</a>
+  <a href="#" onclick="closeMobileNav()">Acerca de</a>
+</div>
 
 <section class="hero">
   <div>
@@ -534,6 +561,13 @@
   firebase.initializeApp(firebaseConfig);
   const db = firebase.firestore();
   const storage = firebase.storage();
+
+  function toggleMobileNav(){
+    document.getElementById('mobileNav').classList.toggle('open');
+  }
+  function closeMobileNav(){
+    document.getElementById('mobileNav').classList.remove('open');
+  }
 
   function openVideo(src, title){
     const modal = document.getElementById('videoModal');
