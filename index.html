@@ -337,6 +337,20 @@
   }
   .mobile-nav a:last-child{border-bottom:none;}
   .mobile-nav a:hover{color:var(--acid);}
+  .join-banner{
+    margin:50px 6% 0;padding:34px 40px;background:linear-gradient(120deg,rgba(155,92,255,0.18),rgba(255,62,201,0.12));
+    border:2px solid var(--acid);display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;
+    box-shadow:0 0 40px rgba(214,255,62,0.15);
+  }
+  .join-banner h3{font-family:var(--font-display);font-size:1.5rem;font-weight:700;margin-bottom:6px;}
+  .join-banner p{color:var(--ink-dim);font-size:0.92rem;}
+  .join-banner-btn{
+    background:var(--acid);color:#08060F;border:none;padding:15px 30px;font-weight:700;font-size:0.95rem;
+    box-shadow:5px 5px 0 var(--magenta);cursor:pointer;white-space:nowrap;
+    clip-path:polygon(2% 0,100% 0,98% 100%,0 100%);transition:transform .15s;
+  }
+  .join-banner-btn:hover{transform:translate(-3px,-3px);}
+  @media (max-width:640px){ .join-banner{flex-direction:column;text-align:center;} }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 </head>
@@ -398,6 +412,14 @@
     <span>TENDENCIAS</span><span>VLOGS</span><span>MÚSICA</span><span>GAMING</span><span>COMEDIA</span><span>TUTORIALES</span>
     <span>TENDENCIAS</span><span>VLOGS</span><span>MÚSICA</span><span>GAMING</span><span>COMEDIA</span><span>TUTORIALES</span>
   </div>
+</div>
+
+<div class="join-banner" id="joinBanner">
+  <div>
+    <h3>¿Todavía no tienes cuenta en Bolíx?</h3>
+    <p>Regístrate gratis y empieza a subir tus propios videos al catálogo.</p>
+  </div>
+  <button class="join-banner-btn" onclick="openAuth('signup')">Crear cuenta gratis</button>
 </div>
 
 <div class="ad-slots">
@@ -702,6 +724,8 @@
 
   function actualizarNavAuth(){
     const nav = document.getElementById('navAuth');
+    const banner = document.getElementById('joinBanner');
+    if (banner) banner.style.display = currentUser ? 'none' : 'flex';
     if (currentUser){
       nav.innerHTML = `
         <div class="user-badge">
