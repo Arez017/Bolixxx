@@ -68,6 +68,27 @@
     transform:rotate(-1.5deg);
     cursor:pointer;border:none;
   }
+  .nav-auth{display:flex;align-items:center;gap:14px;}
+  .nav-auth .btn-ghost{background:none;cursor:pointer;font-family:var(--font-body);}
+  .user-badge{display:flex;align-items:center;gap:12px;}
+  .user-badge .email{font-family:var(--font-mono);font-size:0.78rem;color:var(--cyan);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .user-badge .logout-btn{background:none;border:1px solid var(--line);color:var(--ink-dim);padding:6px 12px;font-size:0.78rem;font-family:var(--font-mono);cursor:pointer;}
+  .user-badge .logout-btn:hover{border-color:var(--magenta);color:var(--magenta);}
+
+  .auth-tabs{display:flex;gap:8px;margin-bottom:20px;}
+  .auth-tab{
+    flex:1;text-align:center;padding:10px;font-family:var(--font-mono);font-size:0.8rem;
+    background:var(--bg-panel-2);color:var(--ink-dim);cursor:pointer;border:1px solid var(--line);
+  }
+  .auth-tab.active{background:var(--violet);color:#08060F;border-color:var(--violet);font-weight:700;}
+  .auth-error{color:var(--magenta);font-size:0.82rem;margin-top:8px;font-family:var(--font-mono);display:none;}
+  .auth-success{color:var(--cyan);font-size:0.82rem;margin-top:8px;font-family:var(--font-mono);display:none;}
+
+  .delete-btn{
+    background:none;border:1px solid var(--magenta);color:var(--magenta);
+    font-family:var(--font-mono);font-size:0.7rem;padding:4px 9px;cursor:pointer;
+  }
+  .delete-btn:hover{background:var(--magenta);color:#08060F;}
 
   /* ---------- HERO ---------- */
   .hero{
@@ -146,13 +167,27 @@
   @keyframes scroll{from{transform:translateX(0);}to{transform:translateX(-50%);}}
   @media (prefers-reduced-motion: reduce){.strip-track{animation:none;}.hero::after{animation:none;}}
 
-  /* ---------- AD SLOT ---------- */
-  .ad-slot{
-    margin:60px 6% 0;padding:18px;border:2px dashed var(--acid);
-    text-align:center;font-family:var(--font-mono);
-    font-size:0.75rem;color:var(--acid);letter-spacing:0.06em;text-transform:uppercase;
-    background:var(--bg-panel);transform:rotate(-0.4deg);
+  /* ---------- AD SLOTS ---------- */
+  .ad-slots{
+    margin:60px 6% 0;display:grid;grid-template-columns:1fr 1fr;gap:18px;
   }
+  .ad-banner{
+    border:2px dashed var(--acid);background:var(--bg-panel);
+    padding:16px;transform:rotate(-0.3deg);position:relative;
+  }
+  .ad-banner:nth-child(2){transform:rotate(0.3deg);}
+  .ad-banner .ad-label{
+    font-family:var(--font-mono);font-size:0.65rem;color:var(--acid);
+    letter-spacing:0.08em;text-transform:uppercase;margin-bottom:10px;display:block;
+  }
+  .ad-banner a{display:block;}
+  .ad-banner img{width:100%;display:block;border:1px solid var(--line);}
+  .ad-banner .ad-placeholder{
+    aspect-ratio:3/1;display:flex;align-items:center;justify-content:center;
+    font-family:var(--font-mono);font-size:0.75rem;color:var(--ink-dim);
+    border:1px solid var(--line);background:var(--bg-panel-2);text-align:center;padding:10px;
+  }
+  @media (max-width:640px){ .ad-slots{grid-template-columns:1fr;} }
 
   /* ---------- CATALOG ---------- */
   .catalog{padding:90px 6%;}
@@ -257,11 +292,11 @@
   .upload-form .sub{font-family:var(--font-mono);font-size:0.76rem;color:var(--cyan);letter-spacing:0.06em;margin-bottom:24px;display:block;}
   .field{margin-bottom:18px;}
   .field label{display:block;font-family:var(--font-mono);font-size:0.75rem;letter-spacing:0.06em;color:var(--ink-dim);text-transform:uppercase;margin-bottom:7px;}
-  .field input[type=text],.field textarea,.field select{
+  .field input[type=text],.field input[type=password],.field textarea,.field select{
     width:100%;background:var(--bg-panel-2);border:1px solid var(--line);color:var(--ink);
     padding:11px 13px;font-family:var(--font-body);font-size:0.9rem;
   }
-  .field input[type=text]:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--violet);box-shadow:0 0 0 3px rgba(155,92,255,0.2);}
+  .field input[type=text]:focus,.field input[type=password]:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--violet);box-shadow:0 0 0 3px rgba(155,92,255,0.2);}
   .field textarea{resize:vertical;min-height:70px;}
   .file-drop{
     border:2px dashed var(--line-bright);padding:22px;text-align:center;cursor:pointer;
@@ -320,7 +355,10 @@
   <button class="hamburger" onclick="toggleMobileNav()" aria-label="Abrir menú">
     <span></span><span></span><span></span>
   </button>
-  <button class="nav-cta" onclick="openUpload()">Subir video</button>
+  <div class="nav-auth" id="navAuth">
+    <button class="btn-ghost" style="border:none;" onclick="openAuth('login')">Iniciar sesión</button>
+    <button class="nav-cta" onclick="openAuth('signup')">Registrarse</button>
+  </div>
 </nav>
 
 <div class="mobile-nav" id="mobileNav">
@@ -362,7 +400,22 @@
   </div>
 </div>
 
-<div class="ad-slot">Espacio publicitario — Google AdSense (728×90)</div>
+<div class="ad-slots">
+  <div class="ad-banner">
+    <span class="ad-label">Publicidad · Amazon</span>
+    <!-- 👉 Cuando tengas tu link de Amazon Associates, reemplaza el href y la imagen -->
+    <a href="https://www.amazon.com/?tag=TU-ID-DE-AFILIADO" target="_blank" rel="nofollow sponsored">
+      <div class="ad-placeholder">Aquí va tu banner de Amazon<br>(pega el &lt;img&gt; que te da Associates Central)</div>
+    </a>
+  </div>
+  <div class="ad-banner">
+    <span class="ad-label">Publicidad · Hotmart</span>
+    <!-- 👉 Cuando tengas tu hoplink de Hotmart, reemplaza el href y la imagen -->
+    <a href="https://go.hotmart.com/TU-HOPLINK" target="_blank" rel="nofollow sponsored">
+      <div class="ad-placeholder">Aquí va tu banner de Hotmart<br>(descárgalo de "Materiales de divulgación")</div>
+    </a>
+  </div>
+</div>
 
 <section class="catalog" id="catalogo">
   <div class="section-head">
@@ -482,6 +535,11 @@
 
 <footer>
   <div class="brand">Bolíx</div>
+  <div style="display:flex;gap:18px;font-family:var(--font-mono);font-size:0.78rem;">
+    <a href="privacidad.html" style="color:var(--ink-dim);">Privacidad</a>
+    <a href="terminos.html" style="color:var(--ink-dim);">Términos</a>
+    <a href="contacto.html" style="color:var(--ink-dim);">Contacto</a>
+  </div>
   <p>Sube, mira, comparte.</p>
 </footer>
 
@@ -493,6 +551,35 @@
     </div>
     <video id="modalVideo" controls></video>
     <div class="video-modal-title" id="modalTitle"></div>
+  </div>
+</div>
+
+<div class="video-modal" id="authModal">
+  <div class="upload-modal-inner">
+    <div class="video-modal-head">
+      <span>CUENTA</span>
+      <button class="video-modal-close" onclick="closeAuth()">✕</button>
+    </div>
+    <div class="upload-form">
+      <div class="auth-tabs">
+        <div class="auth-tab" id="tabLogin" onclick="setAuthTab('login')">Iniciar sesión</div>
+        <div class="auth-tab" id="tabSignup" onclick="setAuthTab('signup')">Registrarse</div>
+      </div>
+
+      <form id="authForm">
+        <div class="field">
+          <label>Correo</label>
+          <input type="text" id="authEmail" placeholder="tucorreo@ejemplo.com" required>
+        </div>
+        <div class="field">
+          <label>Contraseña</label>
+          <input type="password" id="authPassword" placeholder="Mínimo 6 caracteres" required>
+        </div>
+        <button type="submit" class="upload-submit" id="authSubmitBtn">Iniciar sesión</button>
+        <p class="auth-error" id="authError"></p>
+        <p class="auth-success" id="authSuccess"></p>
+      </form>
+    </div>
   </div>
 </div>
 
@@ -551,6 +638,105 @@
   const SUPABASE_KEY = "sb_publishable_ZX11AzHKipKUwiuW9Q5G3Q_43AGgL9w";
   const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+  let authMode = 'login';
+  let currentUser = null;
+
+  function setAuthTab(mode){
+    authMode = mode;
+    document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+    document.getElementById('tabSignup').classList.toggle('active', mode === 'signup');
+    document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'Iniciar sesión' : 'Crear cuenta';
+    document.getElementById('authError').style.display = 'none';
+    document.getElementById('authSuccess').style.display = 'none';
+  }
+
+  function openAuth(mode){
+    setAuthTab(mode || 'login');
+    document.getElementById('authModal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeAuth(){
+    document.getElementById('authModal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  document.getElementById('authModal').addEventListener('click', function(e){
+    if(e.target === this) closeAuth();
+  });
+
+  document.getElementById('authForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    const email = document.getElementById('authEmail').value.trim();
+    const password = document.getElementById('authPassword').value;
+    const errorEl = document.getElementById('authError');
+    const successEl = document.getElementById('authSuccess');
+    errorEl.style.display = 'none';
+    successEl.style.display = 'none';
+
+    const btn = document.getElementById('authSubmitBtn');
+    btn.disabled = true;
+
+    const accion = authMode === 'login'
+      ? sb.auth.signInWithPassword({ email, password })
+      : sb.auth.signUp({ email, password });
+
+    accion.then(function({ data, error }){
+      if (error){
+        errorEl.textContent = error.message;
+        errorEl.style.display = 'block';
+        return;
+      }
+      if (authMode === 'signup'){
+        successEl.textContent = 'Cuenta creada. Revisa tu correo para confirmarla antes de iniciar sesión.';
+        successEl.style.display = 'block';
+      } else {
+        closeAuth();
+      }
+    }).finally(function(){
+      btn.disabled = false;
+    });
+  });
+
+  function cerrarSesion(){
+    sb.auth.signOut();
+  }
+
+  function actualizarNavAuth(){
+    const nav = document.getElementById('navAuth');
+    if (currentUser){
+      nav.innerHTML = `
+        <div class="user-badge">
+          <span class="email">${currentUser.email}</span>
+          <button class="logout-btn" onclick="cerrarSesion()">Salir</button>
+          <button class="nav-cta" onclick="openUpload()">Subir video</button>
+        </div>
+      `;
+    } else {
+      nav.innerHTML = `
+        <button class="btn-ghost" style="border:none;" onclick="openAuth('login')">Iniciar sesión</button>
+        <button class="nav-cta" onclick="openAuth('signup')">Registrarse</button>
+      `;
+    }
+  }
+
+  sb.auth.onAuthStateChange(function(event, session){
+    currentUser = session ? session.user : null;
+    actualizarNavAuth();
+  });
+  sb.auth.getSession().then(function({ data }){
+    currentUser = data.session ? data.session.user : null;
+    actualizarNavAuth();
+    cargarCatalogoCompartido();
+  });
+
+  function limpiarNombreArchivo(nombre){
+    const partes = nombre.split('.');
+    const ext = partes.length > 1 ? '.' + partes.pop() : '';
+    const base = partes.join('.')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '') // quita tildes
+      .replace(/[^a-zA-Z0-9_-]+/g, '_');                // reemplaza espacios/símbolos
+    return base + ext;
+  }
+
   function toggleMobileNav(){
     document.getElementById('mobileNav').classList.toggle('open');
   }
@@ -580,6 +766,10 @@
   });
 
   function openUpload(){
+    if (!currentUser){
+      openAuth('login');
+      return;
+    }
     document.getElementById('uploadModal').classList.add('open');
     document.body.style.overflow = 'hidden';
   }
@@ -613,11 +803,16 @@
     '<rect x="30" y="20" width="40" height="60" rx="18" stroke="#9B5CFF" stroke-width="2"/><line x1="50" y1="30" x2="50" y2="70" stroke="#FF3EC9" stroke-width="2"/>'
   ];
 
-  function crearTarjeta(id, categoria, titulo, desc, videoURL, coverURL){
+  function crearTarjeta(id, categoria, titulo, desc, videoURL, coverURL, dbId, ownerId){
     const svg = catalogSvgs[catalogCount % catalogSvgs.length];
     const thumbContent = coverURL
       ? `<img class="cover-img" src="${coverURL}" alt="">`
       : `<svg viewBox="0 0 100 100" fill="none">${svg}</svg>`;
+
+    const esDueno = currentUser && ownerId && currentUser.id === ownerId;
+    const deleteBtn = esDueno
+      ? `<button class="delete-btn" onclick="borrarVideo('${dbId}', this)">Borrar</button>`
+      : '';
 
     const card = document.createElement('div');
     card.className = 'card';
@@ -631,10 +826,18 @@
         <span class="catalog-id">${id} · ${categoria.toUpperCase()}</span>
         <h3>${titulo}</h3>
         <p>${desc}</p>
-        <div class="card-meta"><span class="tag">${categoria}</span><span>0 vistas</span></div>
+        <div class="card-meta"><span class="tag">${categoria}</span>${deleteBtn || '<span>0 vistas</span>'}</div>
       </div>
     `;
     document.getElementById('grid').prepend(card);
+  }
+
+  function borrarVideo(dbId, btnEl){
+    if (!confirm('¿Borrar este video? No se puede deshacer.')) return;
+    sb.from('videos').delete().eq('id', dbId).then(function({ error }){
+      if (error){ alert('No se pudo borrar: ' + error.message); return; }
+      btnEl.closest('.card').remove();
+    });
   }
 
   function cargarCatalogoCompartido(){
@@ -644,11 +847,10 @@
         data.forEach(function(v){
           catalogCount++;
           const id = 'BLX-' + String(catalogCount).padStart(3,'0');
-          crearTarjeta(id, v.categoria, v.titulo, v.descripcion, v.video_url, v.cover_url || null);
+          crearTarjeta(id, v.categoria, v.titulo, v.descripcion, v.video_url, v.cover_url || null, v.id, v.user_id);
         });
       });
   }
-  cargarCatalogoCompartido();
 
   document.getElementById('uploadForm').addEventListener('submit', function(e){
     e.preventDefault();
@@ -669,7 +871,7 @@
     const videoFile = fileInput.files[0];
     const coverFile = coverInput.files[0] || null;
     const marca = Date.now();
-    const rutaVideo = marca + '_' + videoFile.name;
+    const rutaVideo = marca + '_' + limpiarNombreArchivo(videoFile.name);
 
     sb.storage.from('videos').upload(rutaVideo, videoFile)
       .then(function({ error }){
@@ -679,7 +881,7 @@
       })
       .then(function(videoURL){
         if (coverFile){
-          const rutaCover = marca + '_' + coverFile.name;
+          const rutaCover = marca + '_' + limpiarNombreArchivo(coverFile.name);
           return sb.storage.from('covers').upload(rutaCover, coverFile)
             .then(function({ error }){
               if (error) throw error;
@@ -696,16 +898,17 @@
           descripcion: desc,
           video_url: urls.videoURL,
           cover_url: urls.coverURL,
-          vistas: 0
-        }]).then(function({ error }){
+          vistas: 0,
+          user_id: currentUser.id
+        }]).select().then(function({ data, error }){
           if (error) throw error;
-          return urls;
+          return { urls, fila: data[0] };
         });
       })
-      .then(function(urls){
+      .then(function(resultado){
         catalogCount++;
         const id = 'BLX-' + String(catalogCount).padStart(3,'0');
-        crearTarjeta(id, category, title, desc, urls.videoURL, urls.coverURL);
+        crearTarjeta(id, category, title, desc, resultado.urls.videoURL, resultado.urls.coverURL, resultado.fila.id, currentUser.id);
 
         document.getElementById('uploadForm').reset();
         document.getElementById('fileDropLabel').textContent = 'Haz clic para elegir un archivo de video';
